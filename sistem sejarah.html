@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Laporan Bengkel Sejarah</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tambah library html2pdf -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        /* Custom print styles to ensure the generated report looks like a formal document */
+        @media print {
+            body {
+                background-color: white !important;
+                margin: 0;
+                padding: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            #report-section {
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .page-break {
+                page-break-before: always;
+            }
+            .avoid-break {
+                page-break-inside: avoid;
+            }
+        }
+        @page {
+            margin: 2cm;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-gray-800 font-sans antialiased">
+
+    <div id="app" class="max-w-4xl mx-auto p-4 sm:p-6 md:p-8">
+        
+        <!-- ==============================
+             BAHAGIAN BORANG (INPUT PELAJAR)
+             ============================== -->
+        <div id="form-section" class="bg-white rounded-xl shadow-lg overflow-hidden no-print">
+            <div class="bg-blue-800 text-white p-6 sm:px-8 flex flex-col sm:flex-row items-center gap-4 relative">
+                <img src="https://i.postimg.cc/63jzGKZC/logo-kolej-(1).png" alt="Logo Kolej" onerror="this.style.display='none'" class="h-16 sm:h-20 w-auto object-contain shrink-0 bg-white rounded-full p-1">
+                <div class="flex-1 text-center sm:text-left">
+                    <h1 class="text-xl sm:text-2xl font-bold leading-tight">SISTEM PENJANAAN LAPORAN BENGKEL SEJARAH</h1>
+                    <p class="text-blue-100 mt-1">Kolej Tun Datu Tuanku Haji Bujang</p>
+                </div>
+            </div>
+
+            <form id="reportForm" class="p-6 md:p-8 space-y-8">
+                
+                <!-- Bahagian A: Maklumat Pelajar -->
+                <section>
+                    <h2 class="text-lg font-semibold text-blue-800 border-b-2 border-blue-100 pb-2 mb-4">BAHAGIAN A: MAKLUMAT PELAJAR</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Nama Penuh</label>
+                            <input type="text" id="studentName" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Masukkan nama penuh">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Tingkatan / Kelas</label>
+                            <select id="studentClass" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none bg-white">
+                                <option value="" disabled selected>Pilih Tingkatan/Kelas</option>
+                                <option value="SSA">SSA</option>
+                                <option value="SSB">SSB</option>
+                                <option value="SSC">SSC</option>
+                                <option value="SSD">SSD</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Nama Guru Sejarah</label>
+                            <select id="teacherName" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none bg-white">
+                                <option value="" disabled selected>Pilih Nama Guru</option>
+                                <option value="Liza binti Juni">Liza binti Juni</option>
+                                <option value="Faridah binti Ab. Kudus">Faridah binti Ab. Kudus</option>
+                                <option value="Liew Sin Kiong">Liew Sin Kiong</option>
+                                <option value="Lawrence anak Alok">Lawrence anak Alok</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Sebab Tidak Hadir ke Sekolah</label>
+                            <input type="text" id="absenceReason" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Cth: Masalah pengangkutan / Kesihatan / Kuarantin">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Bahagian B: Maklumat Bengkel -->
+                <section>
+                    <h2 class="text-lg font-semibold text-blue-800 border-b-2 border-blue-100 pb-2 mb-4">BAHAGIAN B: MAKLUMAT BENGKEL</h2>
+                    <div class="bg-slate-50 p-4 rounded-md border border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                        <div class="md:col-span-2"><strong>Tajuk:</strong> Bengkel Peningkatan Akademik Sejarah 2 Semester 2 STPM</div>
+                        <div><strong>Tarikh:</strong> 23 Mei 2026 (Sabtu)</div>
+                        <div><strong>Masa:</strong> 8.00 pagi - 1.00 petang</div>
+                        <div><strong>Penceramah:</strong> Puan Syazlina binti Othman</div>
+                        <div class="md:col-span-2 mt-2">
+                            <label class="block font-medium text-gray-700 mb-1">Lokasi Anda (Secara Talian):</label>
+                            <input type="text" id="studentLocation" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Cth: Rumah di Taman Bintang, Bintangor">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Bahagian C: Catatan Kandungan Bengkel -->
+                <section>
+                    <h2 class="text-lg font-semibold text-blue-800 border-b-2 border-blue-100 pb-2 mb-4">BAHAGIAN C: CATATAN KANDUNGAN BENGKEL</h2>
+                    <p class="text-xs text-gray-500 mb-4">*Sila catat isi-isi penting bagi membuktikan anda mengikuti sesi dari awal hingga akhir.</p>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">1. Pengenalan / Topik Pertama</label>
+                            <textarea id="notesIntro" rows="3" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Tuliskan isi penting di sini..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">2. Topik Pertengahan</label>
+                            <textarea id="notesMiddle" rows="3" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Tuliskan isi penting di sini..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">3. Kesimpulan / Sesi Soal Jawab</label>
+                            <textarea id="notesConclusion" rows="3" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Tuliskan isi penting di sini..."></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Bahagian D: Refleksi Pelajar -->
+                <section>
+                    <h2 class="text-lg font-semibold text-blue-800 border-b-2 border-blue-100 pb-2 mb-4">BAHAGIAN D: REFLEKSI PELAJAR</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Tiga (3) perkara baharu yang saya pelajari:</label>
+                            <input type="text" id="reflection1" required class="w-full mb-2 px-4 py-2 border border-gray-300 rounded-md outline-none" placeholder="1. ...">
+                            <input type="text" id="reflection2" required class="w-full mb-2 px-4 py-2 border border-gray-300 rounded-md outline-none" placeholder="2. ...">
+                            <input type="text" id="reflection3" required class="w-full px-4 py-2 border border-gray-300 rounded-md outline-none" placeholder="3. ...">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Bagaimanakah bengkel ini membantu saya dalam persediaan peperiksaan STPM?</label>
+                            <textarea id="reflectionImpact" rows="3" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Huraikan dengan ringkas..."></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Bahagian E: Bukti Penyertaan -->
+                <section>
+                    <h2 class="text-lg font-semibold text-blue-800 border-b-2 border-blue-100 pb-2 mb-4">BAHAGIAN E: BUKTI PENYERTAAN</h2>
+                    <p class="text-xs text-red-500 mb-4 font-semibold">*Sangat Penting: Muat naik gambar (screenshot) peranti anda.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="border-2 border-dashed border-gray-300 p-4 rounded-md text-center">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Lampiran 1: Awal Bengkel</label>
+                            <input type="file" id="imgStart" accept="image/*" required class="text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                            <p class="text-xs text-gray-400 mt-2">Mesti menunjukkan masa/waktu</p>
+                        </div>
+                        <div class="border-2 border-dashed border-gray-300 p-4 rounded-md text-center">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Lampiran 2: Akhir/Pertengahan Bengkel</label>
+                            <input type="file" id="imgEnd" accept="image/*" required class="text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                        </div>
+                    </div>
+                </section>
+
+                <div class="pt-6 border-t border-gray-200">
+                    <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 px-4 rounded-md transition duration-200 flex justify-center items-center shadow-md">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        Jana Laporan Rasmi
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ==============================
+             BAHAGIAN LAPORAN (OUTPUT)
+             ============================== -->
+        <div id="report-section" class="hidden bg-white p-8 md:p-12 shadow-xl rounded-xl max-w-4xl mx-auto">
+            
+            <!-- Controls for User (No Print) -->
+            <div class="no-print mb-8 flex justify-between items-center bg-gray-50 p-4 rounded-lg border border-gray-200">
+                <button type="button" onclick="editForm()" class="text-gray-600 hover:text-blue-600 font-medium flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+                    </svg>
+                    Kembali Mengedit
+                </button>
+                <button type="button" onclick="downloadPDF()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded shadow flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    Muat Turun PDF
+                </button>
+            </div>
+
+            <!-- Actual Document to Print -->
+            <div id="printable-area" class="text-black text-sm font-serif leading-relaxed bg-white px-2 py-4">
+                <div class="flex justify-center mb-4">
+                    <img src="https://i.postimg.cc/63jzGKZC/logo-kolej-(1).png" alt="Logo Kolej" onerror="this.style.display='none'" class="h-24 w-auto object-contain">
+                </div>
+                <h1 class="text-xl font-bold text-center mb-1 uppercase">LAPORAN BENGKEL PENINGKATAN AKADEMIK SEJARAH 2 SEMESTER 2 STPM</h1>
+                <h2 class="text-lg font-bold text-center mb-6">KOLEJ TUN DATU TUANKU HAJI BUJANG</h2>
+
+                <div class="mb-4">
+                    <h3 class="font-bold underline mb-2">BAHAGIAN A: MAKLUMAT PELAJAR</h3>
+                    <table class="w-full">
+                        <tr><td class="w-48 py-1"><strong>Nama Penuh</strong></td><td class="w-4">:</td><td id="outName" class="border-b border-dotted border-gray-400 font-semibold"></td></tr>
+                        <tr><td class="py-1"><strong>Tingkatan / Kelas</strong></td><td>:</td><td id="outClass" class="border-b border-dotted border-gray-400"></td></tr>
+                        <tr><td class="py-1"><strong>Nama Guru Sejarah</strong></td><td>:</td><td id="outTeacher" class="border-b border-dotted border-gray-400"></td></tr>
+                        <tr><td class="py-1"><strong>Sebab Tidak Hadir</strong></td><td>:</td><td id="outReason" class="border-b border-dotted border-gray-400"></td></tr>
+                    </table>
+                </div>
+
+                <div class="mb-4">
+                    <h3 class="font-bold underline mb-2">BAHAGIAN B: MAKLUMAT BENGKEL</h3>
+                    <table class="w-full">
+                        <tr><td class="w-48 py-1"><strong>Tajuk Bengkel</strong></td><td class="w-4">:</td><td class="font-semibold">Bengkel Peningkatan Akademik Sejarah 2 Semester 2 STPM</td></tr>
+                        <tr><td class="py-1"><strong>Tarikh & Hari</strong></td><td>:</td><td>23 Mei 2026 (Sabtu)</td></tr>
+                        <tr><td class="py-1"><strong>Masa</strong></td><td>:</td><td>8.00 pagi - 1.00 petang</td></tr>
+                        <tr><td class="py-1"><strong>Nama Penceramah</strong></td><td>:</td><td>Puan Syazlina binti Othman</td></tr>
+                        <tr><td class="py-1"><strong>Tempat</strong></td><td>:</td><td>Secara Talian (Lokasi: <span id="outLocation" class="border-b border-dotted border-gray-400 px-2"></span>)</td></tr>
+                    </table>
+                </div>
+
+                <div class="mb-4">
+                    <h3 class="font-bold underline mb-2">BAHAGIAN C: CATATAN KANDUNGAN BENGKEL</h3>
+                    <div class="pl-4">
+                        <p class="font-bold mt-2">1. Pengenalan / Topik Pertama:</p>
+                        <p id="outNotesIntro" class="mt-1 pb-1 border-b border-dotted border-gray-400 whitespace-pre-line"></p>
+                        
+                        <p class="font-bold mt-3">2. Topik Pertengahan:</p>
+                        <p id="outNotesMiddle" class="mt-1 pb-1 border-b border-dotted border-gray-400 whitespace-pre-line"></p>
+                        
+                        <p class="font-bold mt-3">3. Kesimpulan / Sesi Soal Jawab:</p>
+                        <p id="outNotesConclusion" class="mt-1 pb-1 border-b border-dotted border-gray-400 whitespace-pre-line"></p>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <h3 class="font-bold underline mb-2">BAHAGIAN D: REFLEKSI PELAJAR</h3>
+                    <p class="font-bold">Tiga (3) perkara baharu yang saya pelajari dari bengkel ini:</p>
+                    <ol class="list-decimal pl-8 mb-2">
+                        <li id="outRef1" class="border-b border-dotted border-gray-400 mb-1 pb-1"></li>
+                        <li id="outRef2" class="border-b border-dotted border-gray-400 mb-1 pb-1"></li>
+                        <li id="outRef3" class="border-b border-dotted border-gray-400 mb-1 pb-1"></li>
+                    </ol>
+                    <p class="font-bold mt-2">Bagaimanakah bengkel ini membantu saya dalam persediaan peperiksaan STPM?</p>
+                    <p id="outRefImpact" class="mt-1 pb-1 border-b border-dotted border-gray-400 whitespace-pre-line"></p>
+                </div>
+
+                <div class="mb-6 avoid-break">
+                    <h3 class="font-bold underline mb-2">BAHAGIAN F: PENGESAHAN PELAJAR & IBU BAPA/PENJAGA</h3>
+                    <p class="italic mb-6">Saya mengaku bahawa saya telah mengikuti bengkel ini secara atas talian sepenuhnya dan nota di atas adalah hasil kerja saya sendiri.</p>
+                    
+                    <div class="grid grid-cols-2 gap-8 mt-8 text-center">
+                        <div>
+                            <div class="border-b border-black w-48 mx-auto mb-2"></div>
+                            <p><strong>Tandatangan Pelajar</strong></p>
+                            <p class="text-xs">(Sila tandatangan fizikal selepas dicetak)</p>
+                        </div>
+                        <div>
+                            <div class="border-b border-black w-48 mx-auto mb-2"></div>
+                            <p><strong>Tandatangan Ibu Bapa/Penjaga</strong></p>
+                            <p class="text-xs">(Saksi pelajar berada di rumah/lokasi)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="border-gray-800 my-6">
+
+                <div class="avoid-break bg-gray-50 p-4 border border-gray-800 rounded">
+                    <h3 class="font-bold text-center mb-2">PENGESAHAN GURU</h3>
+                    <p class="text-center mb-8">Laporan ini telah disemak dan disahkan.</p>
+                    <div class="grid grid-cols-3 gap-4 text-center mt-6">
+                        <div>
+                            <div class="border-b border-black mx-4 mb-2"></div>
+                            <p><strong>Tandatangan</strong></p>
+                        </div>
+                        <div>
+                            <div class="border-b border-black mx-4 mb-2"></div>
+                            <p><strong>Nama Guru</strong></p>
+                        </div>
+                        <div>
+                            <div class="border-b border-black mx-4 mb-2"></div>
+                            <p><strong>Tarikh</strong></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 avoid-break">
+                    <h3 class="font-bold underline mb-4">BAHAGIAN E: BUKTI PENYERTAAN (LAMPIRAN)</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="border border-gray-300 p-2 text-center">
+                            <p class="font-bold mb-2">Lampiran 1: Semasa Bengkel Bermula</p>
+                            <img id="outImgStart" class="max-w-full h-48 md:h-64 mx-auto object-contain" src="" alt="Bukti Mula">
+                        </div>
+                        <div class="border border-gray-300 p-2 text-center">
+                            <p class="font-bold mb-2">Lampiran 2: Pertengahan/Akhir Bengkel</p>
+                            <img id="outImgEnd" class="max-w-full h-48 md:h-64 mx-auto object-contain" src="" alt="Bukti Akhir">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Logik Aplikasi
+        const formSection = document.getElementById('form-section');
+        const reportSection = document.getElementById('report-section');
+        const reportForm = document.getElementById('reportForm');
+
+        // Fungsi membaca fail imej menjadi Base64 string
+        function readImageAsBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Pengendali serahan borang
+        reportForm.addEventListener('submit', async function(e) {
+            e.preventDefault(); // Elak halaman di-refresh
+
+            try {
+                // Tunjuk loading sementara memproses gambar (optional UX improvement)
+                const btn = reportForm.querySelector('button[type="submit"]');
+                const originalBtnText = btn.innerHTML;
+                btn.innerHTML = 'Memproses... Sila tunggu';
+                btn.disabled = true;
+
+                // 1. Ambil data teks
+                document.getElementById('outName').textContent = document.getElementById('studentName').value;
+                document.getElementById('outClass').textContent = document.getElementById('studentClass').value;
+                document.getElementById('outTeacher').textContent = document.getElementById('teacherName').value;
+                document.getElementById('outReason').textContent = document.getElementById('absenceReason').value;
+                document.getElementById('outLocation').textContent = document.getElementById('studentLocation').value;
+                
+                document.getElementById('outNotesIntro').textContent = document.getElementById('notesIntro').value;
+                document.getElementById('outNotesMiddle').textContent = document.getElementById('notesMiddle').value;
+                document.getElementById('outNotesConclusion').textContent = document.getElementById('notesConclusion').value;
+                
+                document.getElementById('outRef1').textContent = document.getElementById('reflection1').value;
+                document.getElementById('outRef2').textContent = document.getElementById('reflection2').value;
+                document.getElementById('outRef3').textContent = document.getElementById('reflection3').value;
+                document.getElementById('outRefImpact').textContent = document.getElementById('reflectionImpact').value;
+
+                // 2. Ambil dan proses fail imej
+                const imgStartFile = document.getElementById('imgStart').files[0];
+                const imgEndFile = document.getElementById('imgEnd').files[0];
+
+                if (imgStartFile) {
+                    const base64Start = await readImageAsBase64(imgStartFile);
+                    document.getElementById('outImgStart').src = base64Start;
+                }
+                
+                if (imgEndFile) {
+                    const base64End = await readImageAsBase64(imgEndFile);
+                    document.getElementById('outImgEnd').src = base64End;
+                }
+
+                // 3. Tukar paparan (Sembunyikan borang, tunjuk laporan)
+                formSection.classList.add('hidden');
+                reportSection.classList.remove('hidden');
+
+                // Pulihkan butang
+                btn.innerHTML = originalBtnText;
+                btn.disabled = false;
+
+                // Tatal (scroll) ke bahagian atas
+                window.scrollTo(0, 0);
+
+            } catch (error) {
+                console.error("Ralat memproses borang:", error);
+                alert("Berlaku ralat semasa memproses gambar. Sila pastikan format gambar betul (JPG/PNG).");
+            }
+        });
+
+        // Fungsi untuk kembali ke borang jika ada kesilapan taip
+        function editForm() {
+            reportSection.classList.add('hidden');
+            formSection.classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        // Fungsi untuk muat turun PDF
+        function downloadPDF() {
+            const element = document.getElementById('printable-area');
+            const btn = document.querySelector('button[onclick="downloadPDF()"]');
+            const originalText = btn.innerHTML;
+            
+            // Tukar teks butang semasa memproses
+            btn.innerHTML = 'Memuat turun...';
+            btn.disabled = true;
+
+            const opt = {
+                margin:       10,
+                filename:     'Laporan_Bengkel_Sejarah_STPM.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                // Kembalikan butang kepada asal selepas siap
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }).catch(err => {
+                console.error("Ralat PDF:", err);
+                alert("Berlaku ralat semasa menjana PDF.");
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            });
+        }
+    </script>
+</body>
+</html>
